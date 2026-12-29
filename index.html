@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fffafe">
+<title>Heart Wrap · 패턴 헤더 메이커</title>
+<link rel="stylesheet" href="wrap.css">
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<symbol id="heart" viewBox="0 0 32 32"><path d="M16 28C12 24 2 18 2 10a7.7 7.7 0 0 1 14-4 7.7 7.7 0 0 1 14 4c0 8-10 14-14 18Z" fill="#ff94b7" stroke="#b94e86" stroke-width="2" stroke-linejoin="round"/><path d="M6 11q.5-4 4-4" fill="none" stroke="white" stroke-linecap="round" stroke-width="2.5"/></symbol>
+<symbol id="star" viewBox="0 0 32 32"><path d="M13.3 4Q16-1.5 18.7 4L22 10l6.6 1q5.2 1 .9 5.3l-4.6 4.3 1 6.3q.5 5-4.6 2.4L16 26.5l-5.5 2.8q-5 2.3-4.3-2.7l1-6-5-5Q-1 12 3.6 11l6.4-1Z" fill="#ffe28a" stroke="#cb893d" stroke-width="1.8"/><path d="M13.7 11 16 6.5" stroke="white" stroke-width="2.6" stroke-linecap="round"/></symbol>
+<symbol id="bow" viewBox="0 0 36 32"><g stroke="#b95086" stroke-linejoin="round" stroke-width="1.8" fill="#ffaaca"><path d="M15 12Q12 22 4 24l5 2 1 5q6-3 8-15 2 12 8 15l1-5 5-2q-8-2-11-12Z"/><path d="M17 10C4-1 2 1 2 10S3 22 17 15h2c14 7 15 4 15-5S32-1 19 10Z"/><path d="m9 11 7 2m4 0 7-2"/><rect x="14" y="8" width="8" height="9" rx="3"/></g></symbol>
+<symbol id="picture" viewBox="0 0 32 32"><rect x="2" y="4" width="28" height="24" rx="5" fill="#c2e8ff" stroke="#5479b7" stroke-width="2"/><circle cx="10" cy="11" r="3.3" fill="white"/><path d="M3 23l7-6 4 3 6-7 9 9v2a4 4 0 0 1-4 3H7a4 4 0 0 1-4-4Z" fill="#97bbff" stroke="#5479b7" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6"/></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v4q0 2 2 2h14q2 0 2-2v-4"/></symbol>
+<symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M3 15v4q0 2 2 2h14q2 0 2-2v-4"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+<symbol id="move" viewBox="0 0 24 24"><path d="M12 2v20m-3-3 3 3 3-3M9 5l3-3 3 3M2 12h20m-3-3 3 3-3 3M5 9l-3 3 3 3"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z"/></symbol>
+<symbol id="offset" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M1 3h6v6H1zm10 0h6v6h-6zM6 14h6v6H6zm10 0h6v6h-6z"/></symbol>
+</defs></svg>
+<header><div class="bar">
+<div class="brand"><svg viewBox="0 0 80 48" width="64" aria-hidden="true"><g stroke="#8a78b4" stroke-width="2" fill="#fcfaff" stroke-linejoin="round"><path id="wing" d="M31 19Q17 18 2 9q-1 10 9 14l-6-1q2 8 13 9h-6q6 9 19 4Z"/><use href="#wing" transform="translate(80 0) scale(-1 1)"/></g><use href="#heart" x="18" y="4" width="44" height="44"/></svg>Heart Wrap<span>✦</span></div>
+<div class="actions"><button id="resetBtn" title="그림은 유지하고 설정 초기화" aria-label="설정 초기화"><svg class="icon"><use href="#reset"/></svg><span>초기화</span></button><a role="button" href="#" download id="saveBtn" class="primary"><svg class="icon"><use href="#save"/></svg>PNG 저장</a></div>
+</div></header>
+<main>
+<section class="panel preview">
+<div class="previewbar"><h1><svg class="badge"><use href="#heart"/></svg>헤더 미리보기</h1><span class="dim">1500 × 500 px</span>
+<span class="hint"><svg class="icon"><use href="#move"/></svg>메인과 배경을 따로 드래그</span>
+<button class="expand" aria-label="크게 보기" title="크게 보기"><svg class="icon"><use href="#expand"/></svg></button></div>
+<div class="sheet"><canvas width="1500" height="500" id="preview" tabindex="0" aria-label="메인 그림과 배경을 따로 드래그해 보세요. 방향키는 배경, Shift와 방향키는 메인 그림을 옮겨요."></canvas></div>
+<div class="heroTools">
+<div class="heroSide"><strong>메인 그림</strong><div class="segment" id="position" role="group" aria-label="메인 그림 위치">
+<button data-value="none">없음</button>
+<button data-value="left"><i></i>왼쪽</button>
+<button data-value="center"><i></i>가운데</button>
+<button data-value="right"><i></i>오른쪽</button></div></div>
+<div id="heroRanges"></div></div>
+</section>
+<div class="controls">
+<section class="panel source">
+<div class="sHead"><h2><svg class="badge"><use href="#picture"/></svg>내 그림 <small id="total"></small></h2><button id="align" title="메인 그림을 다시 정렬해요">자동 정렬</button></div>
+<input type="file" id="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
+<div id="tray" aria-label="내 그림 목록"></div>
+<button class="choose" id="choose"><svg class="icon"><use href="#upload"/></svg>그림 추가</button>
+<div class="tools"><button id="replace">교체</button><button id="clone">복제</button><button id="remove">삭제</button></div>
+<label class="one">선택 그림 크기<output for="zoomOne"></output><input aria-label="선택 그림 크기" type="range" id="zoomOne" min="35" max="200" value="100" data-unit="%"></label>
+<p id="tip">투명 PNG를 여러 장 선택할 수 있어요</p>
+</section>
+<section class="panel arrange"><h2><svg class="badge"><use href="#star"/></svg>배경 패턴</h2>
+<div class="segment" id="layout"><button data-value="diagonal"><svg class="icon" style="transform:rotate(-25deg)"><use href="#grid"/></svg>대각선</button><button data-value="offset" aria-pressed="true"><svg class="icon"><use href="#offset"/></svg>엇갈리게</button><button data-value="grid" aria-pressed="false"><svg class="icon"><use href="#grid"/></svg>나란히</button></div>
+<div id="ranges"></div>
+</section>
+<section class="panel finish"><h2><svg class="badge"><use href="#bow"/></svg>색상과 장식</h2>
+<div class="row palette"><span>배경색</span><div id="colors"></div></div>
+<div class="row"><span>무늬</span><div id="textures"><button data-value="plain"><i></i>단색</button><button data-value="dots"><i></i>도트</button><button data-value="check"><i></i>체크</button></div></div>
+<div class="row"><span>장식</span><div id="decor"></div></div>
+<div class="row extras"><button id="loop" aria-pressed="false"><svg viewBox="0 0 48 28" width="33" height="23" aria-hidden="true"><path d="M1 25Q39 18 25 6C39 -4 49 13 25 19" fill="none" stroke="#f58ab5" stroke-width="4"/><path d="M47 25Q9 18 23 6C9 -4 -1 13 23 19" stroke="#679eea" fill="none" stroke-width="4"/></svg>하트 리본</button><button id="fade" aria-pressed="false"><i></i>하단 페이드</button></div><div id="ribbonOptions">
+<div class="rColors">
+<label class="rPick"><input id="blue" type="color" aria-label="리본 첫 번째 색"><input aria-label="첫 번째 색상 코드" class="hex" id="blueHex" maxlength="7" spellcheck="false"></label>
+<button id="swap" aria-label="두 색 맞바꾸기" title="두 색 맞바꾸기"><svg class="icon" viewBox="0 0 24 24"><path d="M4 8h16l-5-5M20 16H4l5 5"/></svg></button>
+<label class="rPick"><input id="pink" type="color" aria-label="리본 두 번째 색"><input aria-label="두 번째 색상 코드" class="hex" id="pinkHex" maxlength="7" spellcheck="false"></label>
+</div>
+<div class="row"><span>리본 하트</span><div class="counter"><button id="minus" aria-label="리본 하트 줄이기">−</button><output id="loops" aria-live="polite"></output><button id="plus" aria-label="리본 하트 늘리기">＋</button></div></div>
+</div><div class="row edge"><span>흰색 칼선</span><button role="switch" aria-checked="true" id="stroke" aria-label="흰색 칼선"></button></div>
+</section>
+</div>
+</main>
+<dialog id="zoom"><div class="previewbar"><h2>헤더 미리보기</h2><button aria-label="닫기" id="dismiss"><svg class="icon"><use href="#close"/></svg></button></div><div class="sheet"><img id="big" width="1500" height="500" alt="완성 헤더"></div></dialog>
+<div id="toast" role="status"></div>
+<script src="wrap.js"></script>
+</body></html>
