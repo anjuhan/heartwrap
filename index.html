@@ -23,7 +23,7 @@
 <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
 <symbol id="grid" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z"/></symbol>
 <symbol id="offset" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M1 3h6v6H1zm10 0h6v6h-6zM6 14h6v6H6zm10 0h6v6h-6z"/></symbol>
-</defs></svg>
+<symbol id="pipette" viewBox="0 0 24 24"><path d="m14 6 3 3 4-4a2.2 2.2 0 0 0-3-3l-4 4Z" fill="currentColor"/><path d="m11 5 8 8M13 7 4 16l-1 5 5-1 9-9M8 16h3"/></symbol></defs></svg>
 <header><div class="bar">
 <div class="brand"><svg viewBox="0 0 80 48" width="64" aria-hidden="true"><g stroke="#8a78b4" stroke-width="2" fill="#fcfaff" stroke-linejoin="round"><path id="wing" d="M31 19Q17 18 2 9q-1 10 9 14l-6-1q2 8 13 9h-6q6 9 19 4Z"/><use href="#wing" transform="translate(80 0) scale(-1 1)"/></g><use href="#heart" x="18" y="4" width="44" height="44"/></svg>Heart Wrap<span>✦</span></div>
 <div class="actions"><button id="resetBtn" title="그림은 유지하고 설정 초기화" aria-label="설정 초기화"><svg class="icon"><use href="#reset"/></svg><span>초기화</span></button><a role="button" href="#" download id="saveBtn" class="primary"><svg class="icon"><use href="#save"/></svg>PNG 저장</a></div>
@@ -57,7 +57,7 @@
 <div id="ranges"></div>
 </section>
 <section class="panel finish"><h2><svg class="badge"><use href="#bow"/></svg>색상과 장식</h2>
-<div class="row palette"><span>배경색</span><div id="colors"></div></div>
+<div class="row palette"><span>배경색</span><div class="swatches"><div id="colors"></div><button data-pick="color"></button></div></div>
 <div class="row"><span>무늬</span><div id="textures"><button data-value="plain"><i></i>단색</button><button data-value="dots"><i></i>도트</button><button data-value="check"><i></i>체크</button></div></div>
 <div class="row"><span>장식</span><div id="decor"></div></div>
 <div class="row extras"><button id="loop" aria-pressed="false"><svg viewBox="0 0 48 28" width="33" height="23" aria-hidden="true"><path d="M1 25Q39 18 25 6C39 -4 49 13 25 19" fill="none" stroke="#f58ab5" stroke-width="4"/><path d="M47 25Q9 18 23 6C9 -4 -1 13 23 19" stroke="#679eea" fill="none" stroke-width="4"/></svg>하트 리본</button><button id="fade" aria-pressed="false"><i></i>하단 페이드</button></div><div id="ribbonOptions">
@@ -66,6 +66,8 @@
 <button id="swap" aria-label="두 색 맞바꾸기" title="두 색 맞바꾸기"><svg class="icon" viewBox="0 0 24 24"><path d="M4 8h16l-5-5M20 16H4l5 5"/></svg></button>
 <label class="rPick"><input id="pink" type="color" aria-label="리본 두 번째 색"><input aria-label="두 번째 색상 코드" class="hex" id="pinkHex" maxlength="7" spellcheck="false"></label>
 </div>
+<div class="colorLine"><span>리본 1</span><div class="swatches" data-palette="blue"></div></div>
+<div class="colorLine"><span>리본 2</span><div class="swatches" data-palette="pink"></div></div>
 <div class="row"><span>리본 하트</span><div class="counter"><button id="minus" aria-label="리본 하트 줄이기">−</button><output id="loops" aria-live="polite"></output><button id="plus" aria-label="리본 하트 늘리기">＋</button></div></div>
 </div>
 <div class="row fadeOptions">
@@ -73,11 +75,19 @@
  <div class="rPick"><input id="fadeColor" type="color" aria-label="하단 페이드 색상"><input class="hex" id="fadeColorHex" aria-label="페이드 색상 코드" maxlength="7" spellcheck="false" autocomplete="off"></div>
  <button id="fadeWhite">흰색</button><button id="fadeMatch" title="현재 배경색을 가져와요">배경색</button>
 </div>
+<div class="colorLine fadeLine"><span>페이드</span><div class="swatches" data-palette="fadeColor"></div></div>
 <div class="row edge"><span>흰색 칼선</span><button role="switch" aria-checked="true" id="stroke" aria-label="흰색 칼선"></button></div>
 </section>
 </div>
 </main>
 <dialog id="zoom"><div class="previewbar"><h2>헤더 미리보기</h2><button aria-label="닫기" id="dismiss"><svg class="icon"><use href="#close"/></svg></button></div><div class="sheet"><img id="big" width="1500" height="500" alt="완성 헤더"></div></dialog>
+<dialog id="eyedrop" aria-labelledby="eyeTitle">
+<div class="previewbar"><h2 id="eyeTitle"></h2><button id="eyeClose" aria-label="스포이트 닫기"><svg class="icon"><use href="#close"/></svg></button></div>
+<div id="samples" role="group" aria-label="색을 가져올 그림"></div>
+<div class="sampleMat"><div class="sampleArea"><canvas id="sampleCanvas" tabindex="0" aria-label="색을 뽑을 곳을 누르거나 방향키로 이동하세요"></canvas><i id="cross" hidden></i></div></div>
+<p id="eyeHint" role="status">원하는 색을 누르거나 드래그해 보세요.</p>
+<div class="eyeFoot"><canvas id="loupe" width="99" height="99" aria-hidden="true"></canvas><div class="readout"><i></i><output id="pickedHex"></output></div><button id="applyColor" class="primary">색 적용</button></div>
+</dialog>
 <div id="toast" role="status"></div>
 <script src="wrap.js"></script>
 </body></html>

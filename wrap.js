@@ -153,7 +153,7 @@ $('#align').onclick=()=>{align();opt.mainSize=defaults.mainSize;for(const it of 
 $('#zoomOne').oninput=e=>{chosen().zoom=+e.target.value;sync();update()};
 $('#swap').onclick=()=>{[opt.blue,opt.pink]=[opt.pink,opt.blue];opt.loop=true;sync();update()};
 for(const id of ['blue','pink','fadeColor']){
- const change=color=>{opt[id]=color;opt[id==='fadeColor'?'fade':'loop']=true;sync();update()};
+ const change=color=>applyPaint(id,color);
  if(id==='fadeColor'){
   $('#fadeWhite').onclick=()=>change(defaults.fadeColor);
   $('#fadeMatch').onclick=()=>change(opt.color);
@@ -166,6 +166,11 @@ for(const id of ['blue','pink','fadeColor']){
 $('#minus').onclick=()=>{opt.count=Math.max(0,opt.count-1);opt.loop=true;sync();update()};
 $('#plus').onclick=()=>{opt.count=Math.min(12,opt.count+1);opt.loop=true;sync();update()};
 function syncControls(){
+ for(const row of $$('[data-palette]')){
+  const value=opt[row.dataset.palette].toUpperCase();
+  for(const b of row.querySelectorAll('.tone'))b.setAttribute('aria-pressed',b.dataset.hex===value);
+  row.querySelector('.custom').classList.toggle('chosen',!row.querySelector('[aria-pressed="true"]'))
+ }
  for(const id of ['blue','pink','fadeColor']){
   $('#'+id).value=opt[id];$('#'+id+'Hex').value=opt[id].toUpperCase();
   document.documentElement.style.setProperty('--'+id+'Line',opt[id])
@@ -410,4 +415,92 @@ $('#saveBtn').onclick=e=>{
  notify('저장이 안 되면 크게 보기에서 그림을 길게 눌러 주세요')
 };
 $('#saveBtn').onkeydown=e=>{if(e.key===' '){e.preventDefault();e.currentTarget.click()}};
+// Sample a snapshot so that a moving finger never repositions the artwork.
+const colorNames={color:'배경',blue:'리본 1',pink:'리본 2',fadeColor:'페이드'};
+const ribbonTones=[['하늘','#649FFA'],['분홍','#FF94C4'],['라일락','#B397F0'],['민트','#51CDB6'],['버터','#FFC967'],['흰색','#FFFFFF']];
+function applyPaint(id,color){
+ opt[id]=color.toUpperCase();
+ if(id==='fadeColor')opt.fade=true;
+ if(id==='blue'||id==='pink')opt.loop=true;
+ sync();update()
+}
+for(const row of $$('[data-palette]')){
+ const id=row.dataset.palette;
+ for(const [name,hex] of id==='fadeColor'?presets:ribbonTones){
+  const b=document.createElement('button');
+  b.className='tone';b.dataset.hex=hex;b.style.background=hex;
+  b.title=name+' '+hex;b.setAttribute('aria-label',colorNames[id]+' '+name);
+  b.onclick=()=>applyPaint(id,hex);row.append(b)
+ }
+ const custom=document.createElement('label');
+ custom.htmlFor=id;custom.title=colorNames[id]+' 직접 선택';custom.className='custom';
+ const drop=document.createElement('button');drop.dataset.pick=id;
+ row.append(custom,drop)
+}
+const eye=$('#eyedrop'),sample=$('#sampleCanvas'),sampleCtx=sample.getContext('2d',{willReadFrequently:true});
+const zoomCtx=$('#loupe').getContext('2d'),cursor=$('#cross'),useColor=$('#applyColor');
+let eyeTarget,point,selected;
+function readout(hex){
+ $('#pickedHex').textContent=hex||'투명';
+ $('.readout i').style.background=hex||'transparent';
+ selected=hex;useColor.disabled=!hex
+}
+function sampleAt(x,y){
+ x=clamp(Math.floor(x),0,sample.width-1);y=clamp(Math.floor(y),0,sample.height-1);
+ point={x,y};
+ cursor.hidden=false;cursor.style.left=(x+.5)*100/sample.width+'%';cursor.style.top=(y+.5)*100/sample.height+'%';
+ const rgba=sampleCtx.getImageData(x,y,1,1).data;
+ const hex=rgba[3]?'#'+[...rgba.slice(0,3)].map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase():null;
+ readout(hex);
+ $('#eyeHint').textContent=hex?'색을 확인한 뒤 적용해 주세요.':'투명한 부분이에요. 색이 있는 곳을 눌러 주세요.';
+ zoomCtx.clearRect(0,0,99,99);zoomCtx.imageSmoothingEnabled=false;
+ zoomCtx.drawImage(sample,x-4,y-4,9,9,0,0,99,99);
+ zoomCtx.strokeStyle='black';zoomCtx.lineWidth=4;zoomCtx.strokeRect(43.5,43.5,12,12);
+ zoomCtx.strokeStyle='white';zoomCtx.lineWidth=2;zoomCtx.strokeRect(43.5,43.5,12,12)
+}
+function sampleSource(img,button){
+ for(const b of $$('#samples button'))b.setAttribute('aria-pressed',b===button);
+ sample.width=img.width;sample.height=img.height;sampleCtx.drawImage(img,0,0);
+ cursor.hidden=true;point=null;zoomCtx.clearRect(0,0,99,99);
+ readout(opt[eyeTarget]);useColor.disabled=true;
+ $('#eyeHint').textContent='원하는 색을 누르거나 드래그해 보세요.'
+}
+function openPicker(id){
+ if(loading||!items.length){notify('그림을 먼저 불러와 주세요');return}
+ render();eyeTarget=id;$('#eyeTitle').textContent=colorNames[id]+' 스포이트';
+ const tabs=$('#samples');tabs.replaceChildren();
+ [board,...items.map(it=>it.asset.art)].forEach((img,i)=>{
+  const b=document.createElement('button');b.textContent=i?'그림 '+i:'헤더';
+  b.onclick=()=>sampleSource(img,b);tabs.append(b)
+ });
+ sampleSource(board,tabs.firstElementChild);eye.showModal();tabs.scrollLeft=0
+}
+for(const b of $$('[data-pick]')){
+ const id=b.dataset.pick;
+ b.title=colorNames[id]+' 스포이트';b.setAttribute('aria-label',b.title);
+ b.innerHTML='<svg class="icon" aria-hidden="true"><use href="#pipette"/></svg>';
+ b.onclick=()=>openPicker(id)
+}
+function atPointer(e){
+ const r=sample.getBoundingClientRect();
+ sampleAt((e.clientX-r.left)*sample.width/r.width,(e.clientY-r.top)*sample.height/r.height)
+}
+sample.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ sample.setPointerCapture(e.pointerId);atPointer(e)
+};
+sample.onpointermove=e=>{if(sample.hasPointerCapture(e.pointerId))atPointer(e)};
+sample.onkeydown=e=>{
+ if(!e.key.startsWith('Arrow'))return;
+ e.preventDefault();const p=point||{x:sample.width/2,y:sample.height/2};
+ sampleAt(p.x+({ArrowLeft:-1,ArrowRight:1}[e.key]||0),p.y+({ArrowUp:-1,ArrowDown:1}[e.key]||0))
+};
+useColor.onclick=()=>{if(selected){applyPaint(eyeTarget,selected);eye.close()}};
+$('#eyeClose').onclick=()=>eye.close();
+eye.onclick=e=>{if(e.target===eye&&e.clientX!==undefined){
+ const r=eye.getBoundingClientRect();
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)eye.close()
+}};
+eye.onclose=()=>{$('#samples').replaceChildren();sample.width=1;sample.height=1};
+
 sync();importFiles([null]);
