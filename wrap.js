@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const board=$('#preview'),ctx=board.getContext('2d'),modal=$('#zoom');
 const presets=[['하늘','#C7E8FF'],['분홍','#FFD5E6'],['라일락','#E4D6FF'],['민트','#C9F2E4'],['버터','#FFEDB3'],['흰색','#FFFFFF']];
 const classic={layout:'offset',size:202,gap:98,tilt:9,color:presets[0][1],texture:'dots',heart:true,bow:true,star:true,stroke:true,x:0,y:0};
-const defaults={...classic,layout:'diagonal',size:210,gap:12,tilt:-23,position:'center',mainSize:425,opacity:44,blue:'#649ffa',pink:'#ff94c4',count:0,loop:false,fade:false};
+const defaults={...classic,layout:'diagonal',size:210,gap:12,tilt:-23,position:'center',mainSize:425,opacity:44,blue:'#649ffa',pink:'#ff94c4',count:0,loop:false,fade:false,fadeColor:'#ffffff'};
 let opt={...defaults},raf=0,msgTimer;
 const icons=[['heart','하트'],['bow','리본'],['star','별']];
 function notify(txt){$('#toast').textContent=txt;$('#toast').classList.add('show');clearTimeout(msgTimer);msgTimer=setTimeout(()=>$('#toast').classList.remove('show'),2400)}
@@ -152,8 +152,12 @@ $('#remove').onclick=()=>{
 $('#align').onclick=()=>{align();opt.mainSize=defaults.mainSize;for(const it of items)it.zoom=100;sync();update()};
 $('#zoomOne').oninput=e=>{chosen().zoom=+e.target.value;sync();update()};
 $('#swap').onclick=()=>{[opt.blue,opt.pink]=[opt.pink,opt.blue];opt.loop=true;sync();update()};
-for(const id of ['blue','pink']){
- const change=color=>{opt[id]=color;opt.loop=true;sync();update()};
+for(const id of ['blue','pink','fadeColor']){
+ const change=color=>{opt[id]=color;opt[id==='fadeColor'?'fade':'loop']=true;sync();update()};
+ if(id==='fadeColor'){
+  $('#fadeWhite').onclick=()=>change(defaults.fadeColor);
+  $('#fadeMatch').onclick=()=>change(opt.color);
+ }
  $('#'+id).oninput=e=>change(e.target.value);
  const hex=$('#'+id+'Hex');
  hex.onchange=()=>{const value=hex.value.trim().replace(/^#/,'');if(/^[\da-f]{6}$/i.test(value))change('#'+value);else{notify('색상 코드는 여섯 자리로 입력해 주세요');sync()}};
@@ -162,7 +166,7 @@ for(const id of ['blue','pink']){
 $('#minus').onclick=()=>{opt.count=Math.max(0,opt.count-1);opt.loop=true;sync();update()};
 $('#plus').onclick=()=>{opt.count=Math.min(12,opt.count+1);opt.loop=true;sync();update()};
 function syncControls(){
- for(const id of ['blue','pink']){
+ for(const id of ['blue','pink','fadeColor']){
   $('#'+id).value=opt[id];$('#'+id+'Hex').value=opt[id].toUpperCase();
   document.documentElement.style.setProperty('--'+id+'Line',opt[id])
  }
@@ -266,9 +270,10 @@ function diagonal(){
 function bottomDots(){
  ctx.save();
  const g=ctx.createLinearGradient(0,320,0,500);
- g.addColorStop(0,'#ffffff00');g.addColorStop(.45,'#ffffff6a');g.addColorStop(1,'white');
+ const color=opt.fadeColor;
+ g.addColorStop(0,color+'00');g.addColorStop(.45,color+'6a');g.addColorStop(1,color);
  ctx.fillStyle=g;ctx.fillRect(0,320,1500,180);
- ctx.fillStyle='white';ctx.beginPath();
+ ctx.fillStyle=color;ctx.beginPath();
  for(let j=0;j<20;j++)for(let i=-1;i<126;i++){
   let r=(j+.5)*.41,x=i*12+(j%2)*6,y=310+j*10;
   ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,Math.PI*2)

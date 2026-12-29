@@ -67,7 +67,13 @@
 <label class="rPick"><input id="pink" type="color" aria-label="리본 두 번째 색"><input aria-label="두 번째 색상 코드" class="hex" id="pinkHex" maxlength="7" spellcheck="false"></label>
 </div>
 <div class="row"><span>리본 하트</span><div class="counter"><button id="minus" aria-label="리본 하트 줄이기">−</button><output id="loops" aria-live="polite"></output><button id="plus" aria-label="리본 하트 늘리기">＋</button></div></div>
-</div><div class="row edge"><span>흰색 칼선</span><button role="switch" aria-checked="true" id="stroke" aria-label="흰색 칼선"></button></div>
+</div>
+<div class="row fadeOptions">
+ <span>페이드 색</span>
+ <div class="rPick"><input id="fadeColor" type="color" aria-label="하단 페이드 색상"><input class="hex" id="fadeColorHex" aria-label="페이드 색상 코드" maxlength="7" spellcheck="false" autocomplete="off"></div>
+ <button id="fadeWhite">흰색</button><button id="fadeMatch" title="현재 배경색을 가져와요">배경색</button>
+</div>
+<div class="row edge"><span>흰색 칼선</span><button role="switch" aria-checked="true" id="stroke" aria-label="흰색 칼선"></button></div>
 </section>
 </div>
 </main>
